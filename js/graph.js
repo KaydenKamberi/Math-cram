@@ -5,6 +5,14 @@
 
   var W = 360, ML = 36, MR = 12, MT = 12, MB = 26;
 
+  // Left margin wide enough for the longest y label.
+  function leftMargin(spec) {
+    if (spec.noYLabels) return 16;
+    var ys = spec.yStep || niceStep(spec.y[1] - spec.y[0], 8), longest = 1;
+    for (var k = Math.ceil(spec.y[0] / ys - 1e-9); k * ys <= spec.y[1] + 1e-9; k++) longest = Math.max(longest, fmtTick(k * ys).length);
+    return Math.max(26, 10 + longest * 6.6);
+  }
+
   function niceStep(range, target) {
     var raw = range / (target || 8);
     var p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
@@ -22,6 +30,7 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
   function make(spec) {
+    ML = leftMargin(spec);
     var x0 = spec.x[0], x1 = spec.x[1], y0 = spec.y[0], y1 = spec.y[1];
     var H = spec.square ? Math.max(200, Math.min(420, Math.round((W - ML - MR) * (y1 - y0) / (x1 - x0) + MT + MB))) : (spec.height || 270);
     var pw = W - ML - MR, ph = H - MT - MB;
@@ -201,7 +210,11 @@
   function mount(el, spec, opts) {
     opts = opts || {};
     if (!spec) { el.innerHTML = ''; return; }
-    el.innerHTML = svg(spec, opts) + (spec.note ? '<p class="g-note">' + (root.MathKit ? root.MathKit.fmt(spec.note) : esc(spec.note)) + '</p>' : '');
+    var list = Array.isArray(spec) ? spec : [spec];
+    el.innerHTML = list.map(function (sp) {
+      return '<div class="g-one">' + svg(sp, opts) + (sp.note ? '<p class="g-note">' + (root.MathKit ? root.MathKit.fmt(sp.note) : esc(sp.note)) + '</p>' : '') + '</div>';
+    }).join('');
+    spec = list[0];
     if (opts.animate === false) el.setAttribute('data-static', '1'); else el.removeAttribute('data-static');
     if (spec.morph) runMorph(el, spec);
   }

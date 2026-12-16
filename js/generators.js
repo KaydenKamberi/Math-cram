@@ -372,11 +372,12 @@
       });
       var g = function (x) { var s = 1; for (var i = 0; i < 3; i++) s *= Math.pow(x - roots[i], pows[i]); return s; };
       var lo = Math.min.apply(null, roots) - 1, hi = Math.max.apply(null, roots) + 1, mx = 0;
-      for (var x = lo; x <= hi; x += 0.05) mx = Math.max(mx, Math.abs(g(x)));
+      var cb = function (x) { var y = g(x); return y < 0 ? -Math.pow(-y, 1 / 3) : Math.pow(y, 1 / 3); };
+      for (var x = lo; x <= hi; x += 0.05) mx = Math.max(mx, Math.abs(cb(x)));
       var sc = mx ? 8 / mx : 1;
       return { variant: v, question: 'For ' + fstr + ', does the graph bounce or cross at x = ' + N(roots[0]) + ' and at x = ' + N(roots[1]) + '?',
         steps: steps, final: finals,
-        solGraph: { x: [Math.floor(lo), Math.ceil(hi)], y: [-10, 10], noYLabels: true, curves: [{ f: function (x) { return g(x) * sc; } }],
+        solGraph: { x: [Math.floor(lo), Math.ceil(hi)], y: [-10, 10], noYLabels: true, curves: [{ f: function (x) { return cb(x) * sc; } }],
           points: roots.map(function (r) { return { x: r, y: 0 }; }), note: 'The height is squashed to fit. Look at what happens at each zero.' },
         data: { roots: roots, pows: pows } };
     }
@@ -2125,7 +2126,7 @@
       return { variant: v, question: 'Solve ' + fm.f + ' for ' + fm.for + '.', steps: [f1, f2], final: [FS(f2)], data: { formula: fm.f } };
     }
     return { variant: 'main', question: 'Use points ' + ptxt + ', and the circle ' + cEq + '.', steps: [dS, mxS, myS, slS, pS, cS, rS, iS],
-      final: [FS(dS), FS(pS), FS(cS), FS(rS)], solGraph: g1, data: data };
+      final: [FS(dS), FS(pS), FS(cS), FS(rS)], solGraph: [g1, g2], data: data };
   };
 
   // @@ZONES_END

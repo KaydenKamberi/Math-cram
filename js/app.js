@@ -1098,7 +1098,7 @@
     var inp = document.getElementById('calc-in'), out = document.getElementById('calc-out');
     var evalNow = function () {
       var r = MK.calc(inp.value, session.calcAns);
-      if (r.ok) { session.calcAns = r.value; out.innerHTML = '= <b>' + esc(String(Number(r.value.toPrecision(12)))) + '</b>'; }
+      if (r.ok) { session.calcAns = r.value; out.innerHTML = '= <b>' + esc(String(Number(r.value.toPrecision(12))).replace('-', '\u2212')) + '</b>'; }
       else out.textContent = r.error;
     };
     c.addEventListener('click', function (e) {

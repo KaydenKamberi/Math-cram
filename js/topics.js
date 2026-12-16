@@ -453,10 +453,17 @@ const TOPIC_EXTRAS = {
   "4.7": { hl:["25%","every 5 days",null,"45 g",null], opts:{2:{fmt:"dec"}}, final:[4] },
   "4.1": { hl:[["a₃","a₆"],["−30","−6"],null,"a₃ = −30",null], final:[2,4] },
   "4.8": { hl:["4.0 − 0.1 × absences","3.1 GPA",null,null,null], final:[1,2],
-    graph:function(n){ return n>=3 ? { x:[0,10], y:[-1,1], xStep:1, yStep:0.5, yLabel:"residual",
-      hlines:[{y:0, solid:true}],
-      points:[[1,0.3],[2,-0.4],[3,0.1],[4,-0.2],[5,0.5],[6,-0.3],[7,0.2],[8,-0.5],[9,0.35]].map(function(p){ return {x:p[0],y:p[1],small:true}; }),
-      note:"Random scatter around 0: a good fit." } : null; } },
+    graph:function(n){
+      var res=[0.15,-0.2,0.1,0.25,-0.1,0.2,-0.3,0.05,-0.25,0.15,-0.05];
+      var scatter={ x:[0,10], y:[2.5,4.5], xStep:1, yStep:0.5, xLabel:"absences", yLabel:"GPA",
+        lines:[{pts:[[0,4],[10,3]], color:"c2", dash:true}],
+        points:res.map(function(r,x){ return {x:x, y:4-0.1*x+r, small:true, label: x===6 ? "Jay (6, 3.1)" : null}; }),
+        note:"Scatter plot with the model line (dashed). Each dot\u2019s distance from the line is its residual." };
+      if (n < 4) return scatter;
+      var plot={ x:[0,10], y:[-0.5,0.5], xStep:1, yStep:0.25, xLabel:"absences", yLabel:"residual", hlines:[{y:0, solid:true}],
+        points:res.map(function(r,x){ return {x:x, y:r, small:true}; }), note:"Residual plot: random scatter around 0, so the model is a good fit." };
+      return [scatter, plot];
+    } },
   "1.4": { hl:["180°F at 0 minutes","130°F at 10 minutes",null,null,null], final:[2],
     graph:function(){ return { x:[0,20], y:[100,200], xStep:2, yStep:10, xLabel:"minutes", yLabel:"°F",
       curves:[{ f:function(t){ return 70+110*Math.pow(6/11,t/10); }, from:0, draw:true }],
@@ -497,7 +504,7 @@ const TOPIC_EXTRAS = {
         points:[{x:1,y:2,label:"(1, 2)"},{x:7,y:10,label:"(7, 10)"},{x:4,y:6,label:"midpoint (4, 6)"}],
         labels:[{x:4,y:1.2,text:"across 6"},{x:7.4,y:6,text:"up 8"}] };
       return { x:[-4,10], y:[-8,4], xStep:1, yStep:1, square:true,
-        circles:[{cx:3,cy:-2,r:5}], points:[{x:3,y:-2,label:"center (3, −2)"},{x:8,y:-2,label:"r = 5"}] };
+        circles:[{cx:3,cy:-2,r:5}], points:[{x:3,y:-2,label:"center (3, −2)"},{x:8,y:-2,label:"r = 5",labelBelow:true}], lines:[{pts:[[3,-2],[8,-2]], color:"c2", dash:true}] };
     } }
 };
 

@@ -178,8 +178,8 @@ button { cursor: pointer; }
 }
 .calc-chip { background: #dff7ff; color: #000; }
 .gold-chip { background: #ffd23d; color: #000; }
-mark.glow { background: #fff27a; color: inherit; border-radius: 4px; padding: 0 2px; box-shadow: 0 0 0 2px #ffcc00; animation: glowmark 1.6s ease-in-out infinite; }
-@keyframes glowmark { 0%, 100% { box-shadow: 0 0 0 2px #ffcc00; } 50% { box-shadow: 0 0 0 4px #ffcc00, 0 0 12px #ffdd33; } }
+mark.glow { background: #fff27a; color: inherit; border-radius: 4px; padding: 0 1px; margin: 0 1px; box-shadow: 0 0 0 1px #ffcc00; animation: glowmark 1.6s ease-in-out infinite; }
+@keyframes glowmark { 0%, 100% { background: #fff27a; } 50% { background: #ffe14a; box-shadow: 0 0 10px #ffdd33; } }
 body.chill mark.glow { animation: none; }
 
 .intro .big { font-size: 21px; margin: 4px 0 12px; }
@@ -419,3 +419,4 @@ body.chill .tile.rec, body.chill .keep-going { animation: none; }
   .panel { box-shadow: none; border: 1px solid #999; break-inside: avoid; }
   .app { padding: 0; }
 }
+.g-one + .g-one { margin-top: 8px; border-top: 2px dashed #ddd; padding-top: 6px; }
