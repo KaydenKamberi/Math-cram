@@ -602,7 +602,7 @@
       steps.push(S('Now you have ' + tf + ' over ' + bfS + '. Look for an exact match.', 'A factor on both the top and bottom cancels.',
         'Does anything cancel?', C('Yes, ' + fac(h) + ' cancels', ['No, so there are no holes', 'Yes, ' + fac(a) + ' cancels', 'Yes, everything cancels']), { ref: 2, hint: 'Look for the very same factor, signs and all, on top and bottom.' }));
       steps.push(S(fac(h) + ' is on the top and bottom, so it cancels.', 'A factor that cancels leaves a hole.', 'The hole is at x = ?', h, { hint: 'Set the cancelled factor equal to 0.' }));
-      steps.push(S('Put ' + N(h) + ' into what is left, ' + fac(a) + ' / ' + fac(c) + ': ' + N(h - a) + ' / ' + N(h - c) + '.', 'This tells you how high up the hole is.',
+      steps.push(S('Put ' + N(h) + ' into what is left, ' + fac(a) + ' / ' + fac(c) + ': ' + NP(h - a) + ' / ' + NP(h - c) + '.', 'This tells you how high up the hole is.',
         'The hole is at y = ?', (h - a) / (h - c), { fmt: 'frac', hint: 'Use only what is left after cancelling, and put in x = ' + N(h) + '.' }));
       steps.push(S('The bottom still has ' + fac(c) + '. Set it equal to 0.', 'It did not cancel, so it is a wall.', 'Vertical asymptote at x = ?', c, { ref: 3, hint: 'Solve ' + facBare(c) + ' = 0.' }));
       steps.push(S('The top still has ' + fac(a) + '. Set it equal to 0.', 'A fraction is 0 only when its top is 0. The hole’s x does not count, because there is a gap there.',
@@ -1948,7 +1948,8 @@
     var spec3 = { x: [Math.floor(keyX) - 4, Math.floor(keyX) + 5], y: [k3 - 8, k3 + 8], xStep: 1, yStep: 2, curves: [{ f: fn, den: key3 === 'recip' ? function (x) { return m * x - n; } : null }] };
     var QX = { abs: 'Which way does it open, and where is its tip?', sq: 'Which way does it open, and where is its vertex?', cube: 'Where is its center point?',
       sqrt: 'What is its domain?', recip: 'What is its domain?', lin: 'Does it rise or fall?' };
-    return { variant: 'main', question: 'What is the parent function of ' + hs + '? ' + QX[key3], steps: steps, final: [FS(steps[1]), FS(steps[3])], solGraph: spec3,
+    return { variant: 'main', question: 'What is the parent function of ' + hs + '? ' + QX[key3], steps: steps,
+      final: key3 === 'abs' || key3 === 'sq' ? [FS(steps[1]), FS(steps[3]), FS(steps[2])] : [FS(steps[1]), FS(steps[3])], solGraph: spec3,
       data: { key: key3, a: a3, m: m, n: n, k: k3 } };
   };
 
