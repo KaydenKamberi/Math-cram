@@ -289,7 +289,7 @@
 
   function gen27standard(R) {
     var z = R.distinct(3, -5, 5, function (x) { return x !== 0; });
-    var a = R.pick([1, -1, 2, -2, 3]);
+    var a = R.pick([-1, 2, -2, 3, -3]);
     var r1 = z[0], r2 = z[1], r3 = z[2];
     var q = pfromRoots([r1, r2]);
     var cub = pfromRoots([r1, r2, r3]);
@@ -628,7 +628,7 @@
     if (!cancel) g.curves[0].den = function (x) { return peval(bot, x); };
     if (v === 'graph') {
       var name = 'f(x) = ' + tf + ' / ' + bfS;
-      var mk = function (tr, br) { return [fac(Math.min(tr[0], tr[1])) + fac(Math.max(tr[0], tr[1])) + ' / ' + fac(Math.min(br[0], br[1])) + fac(Math.max(br[0], br[1])),
+      var mk = function (tr, br) { return ['f(x) = ' + fac(Math.min(tr[0], tr[1])) + fac(Math.max(tr[0], tr[1])) + ' / [' + fac(Math.min(br[0], br[1])) + fac(Math.max(br[0], br[1])) + ']',
         function (x) { return (x - tr[0]) * (x - tr[1]) / ((x - br[0]) * (x - br[1])); }]; };
       var right = mk([a, b], [c, d]);
       var wrongs = [mk([c, d], [a, b]), mk([-a, -b], [-c, -d]), cancel ? mk([a, c], [h, h + (h > 0 ? -1 : 1) * 0 + 100]) : mk([a, c], [b, d])];
@@ -816,6 +816,7 @@
   // =====================================================================
 
   function D(x) { return MK.fmtNum(x, 'dec'); }
+  function NQ(x) { return MK.isInt(x) && x >= 0 ? N(x) : '(' + NF(x) + ')'; }
   function money0(a) { return '$' + MK.withCommas(String(a)); }
   function pw(b, e) { return Math.pow(b, e); }
   function terminates(x) { return Math.abs(x - Number(x.toFixed(6))) < 1e-12; }
@@ -927,7 +928,7 @@
     steps.push(S('Go back from term ' + i + ' to term 1.', i + ' − 1 = ' + (i - 1) + ' jump' + (i - 1 > 1 ? 's' : '') + ' back.', 'How many jumps back?', i - 1,
       { ref: 3, hint: 'From term ' + i + ' down to term 1.' }));
     var back = pw(r, i - 1);
-    steps.push(S('Going back means dividing: ' + N(ai) + ' ÷ ' + rP + sup(i - 1) + ' = ' + N(ai) + ' ÷ ' + NF(back) + '.',
+    steps.push(S('Going back means dividing: ' + N(ai) + ' ÷ ' + rP + sup(i - 1) + ' = ' + N(ai) + ' ÷ ' + NQ(back) + '.',
       'Dividing undoes multiplying.' + (rd > 1 ? ' Dividing by ' + NF(back) + ' is the same as multiplying by ' + N(1 / back) + '.' : ''),
       'What is a₁?', a1, { ref: 4, hint: 'Divide a' + sub(i) + ' by r' + (i - 1 > 1 ? sup(i - 1) : '') + '.' }));
     var form = function (A, B, plusForm) {
@@ -1020,10 +1021,10 @@
       gap === 1 ? 'With one jump, the ratio is the base itself.' : Array(gap + 1).join(bS + ' × ').slice(0, -3) + ' = ' + NF(ratio) + '. The base b is always positive.',
       'What is b?', b, { ref: 2, fmt: 'frac', hint: gap === 1 ? 'One jump: b is the ratio.' : 'Which positive number, multiplied ' + gap + ' times, gives ' + NF(ratio) + '?' }));
     var bp = pw(b, xa);
-    st2.push(S('Go back ' + xa + ' step' + (xa > 1 ? 's' : '') + ' from x = ' + xa + ' to x = 0: ' + N(ya) + ' ÷ ' + NF(bp) + (bd > 1 ? ' = ' + N(ya) + ' × ' + N(1 / bp) : '') + '.',
+    st2.push(S('Go back ' + xa + ' step' + (xa > 1 ? 's' : '') + ' from x = ' + xa + ' to x = 0: ' + N(ya) + ' ÷ ' + NQ(bp) + (bd > 1 ? ' = ' + N(ya) + ' × ' + N(1 / bp) : '') + '.',
       'a is the value when x = 0.' + (bd > 1 ? ' Dividing by ' + NF(bp) + ' is the same as multiplying by ' + N(1 / bp) + '.' : ''), 'What is a?', a,
       { ref: 3, hint: 'Divide ' + N(ya) + ' by b' + (xa > 1 ? sup(xa) : '') + '.' }));
-    st2.push(S('Put a and b into a·bˣ.', 'Check it: ' + N(a) + ' × ' + NF(bp) + ' = ' + N(ya) + '. It works.', 'Which function is right?',
+    st2.push(S('Put a and b into a·bˣ.', 'Check it: ' + N(a) + ' × ' + NQ(bp) + ' = ' + N(ya) + '. It works.', 'Which function is right?',
       C(mkE(a, b), [mkE(ya, b), mkE(a, 1 / b), gap > 1 ? mkE(a, ratio) : mkE(yb, b), mkE(b, a)]), { ref: 4, hint: 'a is the start (x = 0). b is what you multiply by each step.' }));
     var gy = Math.max(a, ya, yb);
     return { variant: 'main', question: 'Write an exponential function through (' + xa + ', ' + N(ya) + ') and (' + xb + ', ' + N(yb) + ').', steps: st2, final: [FS(st2[4])],
@@ -1099,6 +1100,7 @@
 
   // ---------- 4.6 Compound interest and e ----------
   var NAME46 = { 1: 'annually', 2: 'twice a year', 4: 'quarterly', 12: 'monthly', 52: 'weekly', 365: 'daily' };
+  var NOUN46 = { 1: 'annual', 2: 'twice-a-year', 4: 'quarterly', 12: 'monthly', 52: 'weekly', 365: 'daily' };
   var WHY46 = { 1: 'Once a year.', 2: 'Twice a year.', 4: 'Four quarters in a year.', 12: 'Twelve months in a year.', 52: 'Weeks in a year.', 365: 'Days in a year.' };
   VARIANTS['4.6'] = [['main', 4], ['formula', 1.5], ['compare', 1.5]];
   GENS['4.6'] = function (R, o) {
@@ -1147,12 +1149,12 @@
     var na = ns[0], nb = ns[1];
     var steps = [];
     steps.push(S('Turn ' + rateS + ' into a decimal: ' + D(rate) + ' ÷ 100.', 'Formulas use decimals, not percents.', 'What is r?', r, { ref: 0, fmt: 'dec', hint: 'Move the decimal point two places left.' }));
-    steps.push(S('For ' + NAME46[na] + ', find n.', 'n is how many times a year interest is added. ' + WHY46[na], 'What is n?', na, { ref: 1, hint: 'How many times a year does “' + NAME46[na] + '” happen?' }));
+    steps.push(S('For ' + NOUN46[na] + ' compounding, find n.', 'n is how many times a year interest is added. ' + WHY46[na], 'What is n?', na, { ref: 1, hint: 'How many times a year does “' + NAME46[na] + '” happen?' }));
     steps.push(S('Find the power: n × t = ' + na + ' × ' + t + '.', 'That is how many times interest gets added in all.', 'What is the power?', na * t, { ref: 2, hint: 'Multiply n by the number of years.' }));
     steps.push(S('Type it all at once: ' + Pp + '(1 + ' + rS + '/' + na + ')^(' + (na * t) + ').', 'Don’t round in the middle, or the final answer will be off.',
-      'What is the ' + NAME46[na] + ' total, to the nearest cent?', Ad(na), { ref: 3, check: MONEY.check, fmt: 'money', hint: 'Use brackets: first 1 + r/n, then the power.' }));
-    steps.push(S('For ' + NAME46[nb] + ', use n = ' + nb + ': ' + Pp + '(1 + ' + rS + '/' + nb + ')^(' + (nb * t) + ').', nb + ' × ' + t + ' = ' + (nb * t) + '.',
-      'What is the ' + NAME46[nb] + ' total, to the nearest cent?', Ad(nb), { ref: 4, check: MONEY.check, fmt: 'money', hint: 'Same formula with the new n.' }));
+      'What is the ' + NOUN46[na] + ' total, to the nearest cent?', Ad(na), { ref: 3, check: MONEY.check, fmt: 'money', hint: 'Use brackets: first 1 + r/n, then the power.' }));
+    steps.push(S('For ' + NOUN46[nb] + ' compounding, use n = ' + nb + ': ' + Pp + '(1 + ' + rS + '/' + nb + ')^(' + (nb * t) + ').', nb + ' × ' + t + ' = ' + (nb * t) + '.',
+      'What is the ' + NOUN46[nb] + ' total, to the nearest cent?', Ad(nb), { ref: 4, check: MONEY.check, fmt: 'money', hint: 'Same formula with the new n.' }));
     steps.push(S('For continuous, use Peʳᵗ: ' + Pp + ' × e^(' + rS + ' × ' + t + ').', '“Continuously” is the signal word for e.',
       'What is the continuous total, to the nearest cent?', Ac(), { ref: 5, check: MONEY.check, fmt: 'money', hint: 'Use the e key: e to the power r times t, then times P.' }));
     steps.push(S('Compare all three.', 'More often means a little more money.', 'Which one pays the most?', C('Continuous', [cap(NAME46[na]), cap(NAME46[nb])]), { ref: 6, hint: 'Look at your three totals.' }));
@@ -1180,7 +1182,7 @@
     else { num = kind === 'pdecay' ? 100 - p : 100 + p; den = 100; var g = gcd(num, den); num /= g; den /= g; }
     var b = num / den;
     var k = R.pick([2, 3, 4, 5, 6, 8, 10, 12]);
-    var c = R.int(1, 3), T = c * k;
+    var c = R.int(2, 3), T = c * k;
     var m = den === 1 ? R.int(10, 300) : R.int(1, 9);
     var Sv = m * pw(den, c), L = m * pw(num, c);
     if (Sv > 20000 || L > 200000 || Sv < 8) retry();
@@ -1605,7 +1607,7 @@
       { ref: 0, hint: 'Answer with the bottom numbers (time), not the side numbers.' }));
     steps.push(S('Say what that means.', 'Going down means there is less and less.', 'What is happening then?', C(st.dec, [st.inc, st.flat]), { ref: 1, hint: 'What makes this amount go down?' }));
     steps.push(S('Find the flat part.', 'Time passes, but the amount stays at ' + flat.y0 + '.', 'When is it not changing?', C(iv(flat), others(flat)), { ref: 2, hint: 'Look for the level piece of the graph.' }));
-    steps.push(S('Find the rate in the first rising part: ' + (inc.y1 - inc.y0) + ' ' + st.unit + ' ÷ ' + (inc.t1 - inc.t0) + ' ' + st.tu + '.', 'On a graph like this, the slope is the rate.', st.rate, inc.slope,
+    steps.push(S('Find the rate in the first rising part: ' + (inc.y1 - inc.y0) + ' ' + st.unit + ' ÷ ' + (inc.t1 - inc.t0) + ' ' + (inc.t1 - inc.t0 === 1 ? st.tu.replace(/s$/, '') : st.tu) + '.', 'On a graph like this, the slope is the rate.', st.rate, inc.slope,
       { ref: 3, hint: 'How much did it rise, divided by how long it took?' }));
     steps.push(S('Find ' + st.f + '(' + T + '). Go to ' + T + ' on the bottom, up to the line, then across.', 'Read the value off the side axis.', 'What is ' + st.f + '(' + T + ')?', yT,
       { ref: 4, hint: 'Find ' + T + ' on the time axis, go to the line, and read across.' }));
@@ -1760,7 +1762,7 @@
     steps.push(S('Look at the ' + tail(k3).trim() + ' at the end.', 'Outside does exactly what it says.', 'Which way does it move?', C(shift(k3), [shift(-k3), slide(k3), slide(-k3)]), { ref: 2, hint: 'Plus at the end moves up. Minus moves down.' }));
     steps.push(S(b3 > 0 ? 'Move the x of (' + N(x0) + ', ' + N(y0) + '): ' + plus(x0, h3) + '.' : 'Move the x of (' + N(x0) + ', ' + N(y0) + '). First flip: ' + N(x0) + ' becomes ' + N(-x0) + '. Then slide: ' + plus(-x0, h3) + '.',
       h3 > 0 ? 'Sliding right adds ' + h3 + ' to x.' : 'Sliding left takes ' + (-h3) + ' away from x.', 'What is the new x?', nx, { ref: 3, hint: 'Only the inside changes affect x.' }));
-    steps.push(S(a3 !== 1 ? 'Move the y: ' + N(y0) + ' × ' + NP(a3) + ' = ' + N(a3 * y0) + ', then ' + plus(a3 * y0, k3) + '.' : 'Move the y: ' + plus(y0, k3) + '.', 'Multiply first, then add.', 'What is the new y?', ny,
+    steps.push(S(a3 !== 1 ? 'Move the y: ' + N(y0) + ' × ' + NP(a3) + ' = ' + N(a3 * y0) + ', then ' + plus(a3 * y0, k3) + '.' : 'Move the y: ' + plus(y0, k3) + '.', a3 !== 1 ? 'Multiply first, then add.' : 'Only the number at the end changes y.', 'What is the new y?', ny,
       { ref: 4, hint: 'Only the outside changes affect y: multiply by the front number, then add the end number.' }));
     var sample = function (u) { return y0 + (u - x0) * 0.6 + (u - x0) * (u - x0) * 0.1; };
     return { variant: 'main', question: gS + '. Describe each change, then find where the point (' + N(x0) + ', ' + N(y0) + ') on f goes.', steps: steps,
@@ -1943,7 +1945,9 @@
     }
     var fn = key3 === 'lin' ? function (x) { return a3 * m * x + k3; } : function (x) { return a3 * PAR[key3].f(m * x - n) + k3; };
     var spec3 = { x: [Math.floor(keyX) - 4, Math.floor(keyX) + 5], y: [k3 - 8, k3 + 8], xStep: 1, yStep: 2, curves: [{ f: fn, den: key3 === 'recip' ? function (x) { return m * x - n; } : null }] };
-    return { variant: 'main', question: 'What is the parent function of ' + hs + '? Then answer the question about its key point.', steps: steps, final: [FS(steps[1]), FS(steps[3])], solGraph: spec3,
+    var QX = { abs: 'Which way does it open, and where is its tip?', sq: 'Which way does it open, and where is its vertex?', cube: 'Where is its center point?',
+      sqrt: 'What is its domain?', recip: 'What is its domain?', lin: 'Does it rise or fall?' };
+    return { variant: 'main', question: 'What is the parent function of ' + hs + '? ' + QX[key3], steps: steps, final: [FS(steps[1]), FS(steps[3])], solGraph: spec3,
       data: { key: key3, a: a3, m: m, n: n, k: k3 } };
   };
 
