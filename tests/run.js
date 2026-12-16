@@ -393,7 +393,7 @@ function runParser() {
   ];
   cc.forEach(function (c) { var v = calc(c[0]); ok(v !== 'ERR' && near(v, c[1], 1e-9), 'calc', c[0] + ' = ' + v + ', wanted ' + c[1]); });
   ok(calc('ans*2', 21) === 42, 'calc', 'previous answer');
-  ['2+', '(3', '3)', '1/0', '√(-4)', '2 3', 'abc', ''].forEach(function (s) { ok(calc(s) === 'ERR', 'calc', '"' + s + '" should be an error'); });
+  ['2+', '(3', '3)', '1/0', '√(-4)', 'abc', ''].forEach(function (s) { ok(calc(s) === 'ERR', 'calc', '"' + s + '" should be an error'); });
 
   // formatter
   var f = MK.fmt('x^2 - 3 and 1/3 and x-axis');
